@@ -1,16 +1,3 @@
-node_modules/
-dist/
-*.log
-
-# api (Go)
-api/.env
-api/api
-
-# config local do agente
-.commandcode/
-.codex/
-.superpowers/
-
-# artefatos locais de build/validação (o CI gera os helpers no zip do plugin)
-/tmp/
-goLiveBypass/bin/
+/target
+/gen
+/ui/node_modules

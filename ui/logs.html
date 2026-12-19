@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhoenixLiveBypass: Logs</title>
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="./logs.css" />
+  </head>
+  <body class="logs-window">
+    <div class="page-ambient" aria-hidden="true"></div>
+    <div class="drag-region" data-tauri-drag-region></div>
+    <div class="window-buttons">
+      <button type="button" data-window="close" aria-label="Fechar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m0 0 10 10M10 0 0 10" /></svg></button>
+    </div>
+    <div class="logs-shell">
+      <header class="logs-header">
+        <h1>Diagnóstico</h1>
+        <p class="logs-sub">Logs ao vivo e relato de bug</p>
+      </header>
+
+      <div class="dev-toolbar">
+        <button type="button" class="dev-btn" id="reportBugBtn">Reportar bug</button>
+        <button type="button" class="dev-btn" id="copyDiagBtn">Copiar diagnóstico</button>
+        <button type="button" class="dev-btn" id="openLogFolderBtn">Pasta de logs</button>
+      </div>
+
+      <label class="dev-note-label" for="bugNoteInput">O que aconteceu? (vai no relato)</label>
+      <textarea
+        id="bugNoteInput"
+        class="dev-note"
+        rows="2"
+        placeholder="Ex.: câmera ok, Go Live carrega e dá 2012; região da call Brazil."
+      ></textarea>
+
+      <div class="log-console" id="logConsole" aria-live="polite"></div>
+      <small class="dev-hint" id="devHint">Logs ao vivo de phoenixlivebypass.log</small>
+    </div>
+    <script type="module" src="./logs.js"></script>
+  </body>
+</html>

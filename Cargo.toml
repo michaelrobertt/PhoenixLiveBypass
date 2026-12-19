@@ -1,0 +1,45 @@
+[package]
+name = "phoenixlivebypass"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Devolve o Go Live e a câmera no Discord Phoenix por um túnel WireGuard só do Discord"
+
+[[bin]]
+name = "PhoenixLiveBypass"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "custom-protocol"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", features = ["json"] }
+proton-srp = "0.8"
+ed25519-dalek = { version = "2", features = ["pkcs8", "pem"] }
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+url = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+rfd = "0.15"
+winreg = "0.55"
+windows = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography",
+  "Win32_System_Threading", "Win32_System_JobObjects", "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+  "Win32_NetworkManagement_IpHelper", "Win32_System_IO", "Win32_System_Memory", "Win32_Storage_FileSystem",
+  "Win32_System_Pipes", "Win32_System_LibraryLoader", "Win32_System_Com", "Win32_System_SystemInformation",
+] }
+
+[dev-dependencies]
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
