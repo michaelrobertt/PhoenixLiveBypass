@@ -32,6 +32,10 @@ Um arquivo só, de 3 MB. Ele instala tudo o que o app precisa, inclusive o WireS
    importe um `.conf`.
 5. Clique em **Ativar Bypass** e aceite o pedido do Windows. O Discord reinicia e o Go Live volta.
 
+<p align="center">
+  <img src="docs/prints/instalador.png" alt="Última tela do instalador, com as opções de executar o app e criar atalho" width="497">
+</p>
+
 Precisa de Windows 10 ou 11 de 64 bits (Intel ou AMD) e de internet durante a instalação.
 
 **Já usa a versão 1.0.0?** Feche-a pela bandeja (botão direito no ícone, **Sair**) e rode o instalador. Sua conta e
@@ -122,7 +126,7 @@ As imagens mostram a interface do app com dados de exemplo.
 ## O que foi testado
 
 - 41 testes automáticos, incluindo um contra a API da Proton e um que procura o Discord instalado.
-- O instalador, em um Windows limpo: instalar clicando, abrir, atualizar com o app aberto e desinstalar
+- O instalador, em um Windows Server 2025 limpo: instalar clicando, abrir, atualizar com o app aberto e desinstalar
   ([teste](installer/testar.ps1)).
 - Uso real em um computador: Windows 10, Discord Phoenix 2.0.101989 e WireSock 3.8.2.1.
 
