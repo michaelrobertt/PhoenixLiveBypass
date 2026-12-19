@@ -12,7 +12,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo test --locked
-  instalador:
+  gerar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --prefix ui
+      - run: ui\node_modules\.bin\tauri.cmd build -- --locked
+      - name: Nome fixo, para o link de download não mudar
+        run: |
+          New-Item saida -ItemType Directory | Out-Null
+          Copy-Item target\release\bundle\nsis\*-setup.exe saida\PhoenixLiveBypass-Instalador.exe
+          $h = (Get-FileHash saida\PhoenixLiveBypass-Instalador.exe).Hash.ToLower()
+          "$h  PhoenixLiveBypass-Instalador.exe" | Set-Content saida\PhoenixLiveBypass-Instalador.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: saida
+  usar:
+    needs: gerar
     runs-on: windows-latest
     permissions:
       contents: read
@@ -20,27 +37,22 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@v4
-      - run: npm ci --prefix ui
-      - run: ui\node_modules\.bin\tauri.cmd build -- --locked
-      - name: Nome fixo, para o link de download não mudar
-        run: |
-          New-Item saida, prints -ItemType Directory | Out-Null
-          Copy-Item target\release\bundle\nsis\*-setup.exe saida\PhoenixLiveBypass-Instalador.exe
-          $h = (Get-FileHash saida\PhoenixLiveBypass-Instalador.exe).Hash.ToLower()
-          "$h  PhoenixLiveBypass-Instalador.exe" | Set-Content saida\PhoenixLiveBypass-Instalador.exe.sha256
-      - name: Instala, atualiza e desinstala
-        run: installer\testar.ps1 -Instalador saida\PhoenixLiveBypass-Instalador.exe -Prints prints
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - uses: actions/attest-build-provenance@v2
-        with:
-          subject-path: saida/PhoenixLiveBypass-Instalador.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: instalador
           path: saida
+      - name: Instala, atualiza e desinstala
+        run: |
+          New-Item prints -ItemType Directory | Out-Null
+          installer\testar.ps1 -Instalador saida\PhoenixLiveBypass-Instalador.exe -Prints prints
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: prints
           path: prints
+      - name: Atesta que este arquivo saiu deste código e passou no teste
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: saida/PhoenixLiveBypass-Instalador.exe
