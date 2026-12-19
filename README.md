@@ -6,11 +6,14 @@ Brasil. Só o Discord passa por um túnel WireGuard; o resto do computador conti
 É um fork do [GoLiveBypass](https://github.com/bezumiya/GoLiveBypass), de **bezumiya** e colaboradores: a
 interface gráfica para Windows, reescrita em Rust, com o mesmo visual em laranja.
 
+**Feito para quem joga:** em Rust, usa cerca de **0,1% da CPU** com o túnel ligado, e o programa em si ocupa só
+**7,5 MB de RAM**. O jogo fica com o resto do PC.
+
 **[Baixar para Windows](https://github.com/michaelrobertt/PhoenixLiveBypass/releases/latest)** ·
-[Como usar](#como-usar) · [Compilar](#compilar) · [English](#english)
+[Desempenho](#leve-para-jogar) · [Como usar](#como-usar) · [Compilar](#compilar) · [English](#english)
 
 <p align="center">
-  <img src="docs/prints/escuro.png" alt="Tela principal com o bypass ativo, ping da rota e botão Desativar Bypass" width="640">
+  <img src="docs/prints/destaque.png" alt="PhoenixLiveBypass: cerca de 0,1% de CPU, 7,5 MB de RAM no programa em Rust e 11 MB de executável, ao lado da tela principal do app" width="100%">
 </p>
 
 > Projeto independente, sem vínculo com Discord, Proton ou WireSock. Contornar a restrição pode violar os
@@ -25,6 +28,28 @@ Um app de bandeja com um botão. Ele:
 3. liga um túnel que só vale para a pasta do Discord;
 4. confere se a rota funciona e **só então** reinicia o Discord;
 5. vigia a rota, avisa se ela cair e pode trocar sozinho.
+
+## Leve para jogar
+
+Boa parte de quem usa Go Live está jogando. Por isso o app foi escrito em **Rust**: ele roda como código nativo, sem
+um navegador Electron embutido, e quase não disputa CPU com o jogo.
+
+Consumo medido por 2 minutos, com o **túnel ligado** e a janela fechada na bandeja:
+
+| Parte | CPU | RAM |
+| --- | --- | --- |
+| **PhoenixLiveBypass (Rust)** | **0,01%** | **7,5 MB** |
+| WireSock, que faz o túnel | 0,05% | 11 MB |
+| Janela (WebView2, do Windows) | 0,02% | 115 MB |
+| **Tudo somado** | **cerca de 0,1%** | **134 MB** |
+
+A maior parte da RAM é da janela, que usa o WebView2 do próprio Windows. A linha do app já inclui a checagem rápida da
+rota, feita a cada 30 segundos.
+
+<sub>Medido em um computador com Windows 10 e um Xeon E5-2680 v3 (24 threads). CPU é a
+fatia do processador inteiro, e RAM é a memória privada de cada processo. Em um processador com menos threads, a
+porcentagem tende a ser maior. Ainda falta medir durante uma transmissão, que aumenta o trabalho do
+WireSock.</sub>
 
 ## Por que fizemos
 
@@ -51,6 +76,10 @@ o original.
 ## Prints
 
 As imagens mostram a interface do app com dados de exemplo.
+
+<p align="center">
+  <img src="docs/prints/escuro.png" alt="Tela principal com o bypass ativo, ping da rota e botão Desativar Bypass" width="640">
+</p>
 
 | Tema claro | Configurações | Como funciona |
 | --- | --- | --- |
@@ -150,7 +179,8 @@ Brazil. It sends only Discord through a WireGuard tunnel and leaves everything e
 It is a fork of [GoLiveBypass](https://github.com/bezumiya/GoLiveBypass): the Windows GUI rewritten in Rust
 (Tauri 2), with the same layout in orange. It needs
 [WireSock Secure Connect](https://www.wiresock.net/) 3.8.2.1 or newer and a Proton VPN account (free works) or your
-own WireGuard `.conf`. Windows only; the interface is in Portuguese. The executable is unsigned.
+own WireGuard `.conf`. With the tunnel on, everything together used about 0.1% CPU on a 24-thread PC; the Rust app itself
+takes 7.5 MB of RAM, and the WebView2 window and WireSock add about 126 MB. Windows only; the interface is in Portuguese. The executable is unsigned.
 
 Bypassing the restriction may violate Discord's Terms of Service. Not affiliated with Discord, Proton or WireSock.
 Licensed under GPL-3.0-or-later.
