@@ -164,6 +164,13 @@ fn set_startup(enabled: bool) -> Value {
     }
 }
 
+/// Quem usava o exe solto e passou a usar o instalado: "Iniciar com o Windows" abre o atual.
+pub fn refresh_startup() {
+    if !cfg!(debug_assertions) && get_startup() {
+        set_startup(true);
+    }
+}
+
 fn message(text: &str) {
     rfd::MessageDialog::new().set_title(util::APP_NAME).set_description(text).show();
 }
@@ -203,6 +210,11 @@ pub fn notify(app: &AppHandle, text: &str) {
     log("aviso", text);
     let _ = app.emit("app-notice", text);
     balloon(app, text);
+}
+
+/// Andamento na janela. A interface mostra como neutro o texto que termina em reticências.
+pub fn progress(app: &AppHandle, text: &str) {
+    let _ = app.emit("app-notice", text);
 }
 
 pub fn clear_notice(app: &AppHandle) {

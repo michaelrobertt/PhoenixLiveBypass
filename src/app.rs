@@ -7,7 +7,7 @@ use crate::{
     routes::{self, Route},
     tunnel::{self, Exit, Health, RouteError, Tunnel},
     util::{data_dir, log, write_atomic, SavedRoute, Settings},
-    wireguard,
+    wireguard, wiresock,
 };
 use serde_json::{json, Value};
 use std::{
@@ -177,6 +177,11 @@ impl App {
         let settings = self.settings();
         let install = discord::current(&settings.discord_client).ok_or("Discord não encontrado neste computador.")?;
         log("ativar", format!("{} em {}", install.label, install.scope));
+        let ready = wiresock::ensure(commands::main_hwnd(app), || {
+            commands::progress(app, "Instalando o WireSock, que faz o túnel. Aceite o pedido do Windows…");
+        });
+        commands::clear_notice(app);
+        ready?;
 
         let (route, host) = if settings.vpn_mode == "proton" {
             if settings.last_server.is_none() {

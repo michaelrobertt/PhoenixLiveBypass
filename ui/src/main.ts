@@ -1760,6 +1760,7 @@ window.api.onNotice((message) => {
   if (!appNotice) return;
   appNotice.textContent = message;
   appNotice.hidden = !message;
+  appNotice.classList.toggle('proton-feedback--err', !message.endsWith('…'));
   fitWindowToContent();
 });
 // A troca automatica de rota deu certo: o cartao recarrega a rota em uso, e a mensagem da rota

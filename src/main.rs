@@ -4,6 +4,7 @@
 //!
 //! O mesmo executável tem quatro papéis, escolhidos pelo primeiro argumento:
 //! interface (padrão), `--tunnel-worker` e `--network-restore` (elevados) e `--route-probe`.
+//! O instalador usa mais dois: `--setup-wiresock` (que eleva `--install-wiresock`) e `--quit`.
 
 mod app;
 mod commands;
@@ -13,6 +14,7 @@ mod routes;
 mod tunnel;
 mod util;
 mod wireguard;
+mod wiresock;
 
 use app::App;
 use tauri::{
@@ -26,6 +28,9 @@ fn main() {
     match args.first().map(String::as_str) {
         Some("--tunnel-worker") => std::process::exit(tunnel::worker_main(&args[1..]) as i32),
         Some("--network-restore") => std::process::exit(tunnel::network_restore_main() as i32),
+        Some("--setup-wiresock") => std::process::exit(wiresock::setup_main(&args[1..]) as i32),
+        Some("--install-wiresock") => std::process::exit(wiresock::install_main(&args[1..]) as i32),
+        Some("--quit") => std::process::exit(tunnel::quit_main() as i32),
         Some("--route-probe") => {
             println!("{}", serde_json::to_string(&tunnel::public_exit(true)).unwrap_or_default());
         }
@@ -60,11 +65,19 @@ fn run_gui(hidden: bool) {
                 commands::show_main(app.handle());
             }
             let handle = app.handle().clone();
+            tunnel::on_quit_request(move || quit_app(&handle));
+            commands::refresh_startup();
+            let handle = app.handle().clone();
             std::thread::spawn(move || App::watch(handle));
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("falha ao iniciar a interface");
+}
+
+fn quit_app(app: &tauri::AppHandle) {
+    app.state::<App>().shutdown();
+    app.exit(0);
 }
 
 fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
@@ -81,10 +94,7 @@ fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
             "toggle" => commands::toggle_from_tray(app.clone()),
             "quit" => {
                 let app = app.clone();
-                std::thread::spawn(move || {
-                    app.state::<App>().shutdown();
-                    app.exit(0);
-                });
+                std::thread::spawn(move || quit_app(&app));
             }
             _ => {}
         })

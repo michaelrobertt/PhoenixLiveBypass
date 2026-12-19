@@ -9,8 +9,11 @@ interface gráfica para Windows, reescrita em Rust, com o mesmo visual em laranj
 **Feito para quem joga:** em Rust, usa cerca de **0,1% da CPU** com o túnel ligado, e o programa em si ocupa só
 **7,5 MB de RAM**. O jogo fica com o resto do PC.
 
-**[Baixar para Windows](https://github.com/michaelrobertt/PhoenixLiveBypass/releases/latest)** ·
-[Desempenho](#leve-para-jogar) · [Como usar](#como-usar) · [Compilar](#compilar) · [English](#english)
+### [⬇ Baixar o instalador para Windows](https://github.com/michaelrobertt/PhoenixLiveBypass/releases/latest/download/PhoenixLiveBypass-Instalador.exe)
+
+Um arquivo só, de 3 MB. Ele instala tudo o que o app precisa, inclusive o WireSock.
+
+[Como instalar](#como-instalar) · [Desempenho](#leve-para-jogar) · [Compilar](#compilar) · [English](#english)
 
 <p align="center">
   <img src="docs/prints/destaque.png" alt="PhoenixLiveBypass: cerca de 0,1% de CPU, 7,5 MB de RAM no programa em Rust e 11 MB de executável, ao lado da tela principal do app" width="100%">
@@ -18,6 +21,24 @@ interface gráfica para Windows, reescrita em Rust, com o mesmo visual em laranj
 
 > Projeto independente, sem vínculo com Discord, Proton ou WireSock. Contornar a restrição pode violar os
 > Termos de Serviço do Discord. Use por sua conta e risco.
+
+## Como instalar
+
+1. **[Baixe o instalador](https://github.com/michaelrobertt/PhoenixLiveBypass/releases/latest/download/PhoenixLiveBypass-Instalador.exe)** e abra.
+2. Se aparecer **"O Windows protegeu o computador"**, clique em **Mais informações** e depois em **Executar assim
+   mesmo**. O aviso aparece porque o programa ainda não tem assinatura digital paga.
+3. Clique em **Próximo** até o fim. O Windows pede permissão uma vez, para instalar o WireSock, que faz o túnel.
+4. Com o app aberto, entre com uma conta [Proton VPN](https://account.proton.me/vpn/signup) (a grátis serve) ou
+   importe um `.conf`.
+5. Clique em **Ativar Bypass** e aceite o pedido do Windows. O Discord reinicia e o Go Live volta.
+
+Precisa de Windows 10 ou 11 de 64 bits (Intel ou AMD) e de internet durante a instalação.
+
+**Já usa a versão 1.0.0?** Feche-a pela bandeja (botão direito no ícone, **Sair**) e rode o instalador. Sua conta e
+suas configurações continuam. Se usa o GoLiveBypass, desligue-o antes de ativar: os dois usam o WireSock.
+
+**Para remover:** Configurações do Windows → Aplicativos → PhoenixLiveBypass. O WireSock aparece separado na lista e
+fica instalado, porque outro programa pode usá-lo.
 
 ## O que é
 
@@ -66,11 +87,11 @@ O GoLiveBypass nasceu como resposta a isso. Já o Phoenix é organizado de outro
     discord_media.exe      motor de mídia, em um programa separado
 ```
 
-Queríamos um app pensado para essa estrutura desde o começo, e pequeno: o executável tem cerca de 11 MB. Ele
-não traz o WireSock, que é instalado à parte.
+Queríamos um app pensado para essa estrutura desde o começo, e pequeno: o instalador tem 3 MB e o
+executável, cerca de 11 MB.
 
 Isto não é uma correção do original. Pelo código atual, o GoLiveBypass também põe a pasta do Discord no
-túnel, e ele cobre mais casos: Linux, plugins e instalação automática do WireSock. Se você precisa disso, use
+túnel, e ele cobre mais casos: Linux e plugins. Se você precisa disso, use
 o original.
 
 ## Prints
@@ -85,24 +106,12 @@ As imagens mostram a interface do app com dados de exemplo.
 | --- | --- | --- |
 | ![Tela principal no tema claro](docs/prints/claro.png) | ![Janela de configurações](docs/prints/config.png) | ![Janela que explica o túnel](docs/prints/ajuda.png) |
 
-## Como usar
-
-1. Instale o [WireSock Secure Connect](https://www.wiresock.net/) 3.8.2.1 ou mais novo.
-2. Se você usa o GoLiveBypass, desligue-o: os dois usam o WireSock.
-3. Baixe o `PhoenixLiveBypass.exe` na
-   [última release](https://github.com/michaelrobertt/PhoenixLiveBypass/releases/latest) e abra.
-4. Entre com uma conta Proton ou importe um `.conf`.
-5. Clique em **Ativar Bypass** e aceite o pedido de administrador. O Discord reinicia.
-
-O programa não é assinado, então o Windows pode avisar na primeira vez. Confira o SHA-256 publicado na
-release:
-
-```powershell
-Get-FileHash .\PhoenixLiveBypass.exe
-```
-
 ## Segurança
 
+- O instalador é gerado e testado pelo [GitHub Actions](https://github.com/michaelrobertt/PhoenixLiveBypass/actions),
+  a partir deste código. Para conferir o seu: `gh attestation verify PhoenixLiveBypass-Instalador.exe -R
+  michaelrobertt/PhoenixLiveBypass`.
+- O WireSock vem do site oficial e só é executado se for exatamente a versão 3.8.2.1 conhecida (SHA-256 fixo no código).
 - A senha da Proton não é gravada. A sessão e o `.conf` importado ficam cifrados para o seu usuário do
   Windows (DPAPI).
 - Só o processo que controla o WireSock roda como administrador. Ele recusa perfis com scripts ou sem o
@@ -112,7 +121,9 @@ Get-FileHash .\PhoenixLiveBypass.exe
 
 ## O que foi testado
 
-- 39 testes automáticos, incluindo um contra a API da Proton e um que procura o Discord instalado.
+- 41 testes automáticos, incluindo um contra a API da Proton e um que procura o Discord instalado.
+- O instalador, em um Windows limpo: instalar clicando, abrir, atualizar com o app aberto e desinstalar
+  ([teste](installer/testar.ps1)).
 - Uso real em um computador: Windows 10, Discord Phoenix 2.0.101989 e WireSock 3.8.2.1.
 
 Ainda **não** foram confirmados: login com CAPTCHA ou verificação em duas etapas, troca de rota durante uma
@@ -124,7 +135,6 @@ chamada, Windows 11 e contas do Windows sem permissão de administrador.
 | --- | --- | --- |
 | Sistemas da interface gráfica | Windows e Linux | Windows |
 | Base | Electron, com auxiliar em Go | Rust (Tauri 2) |
-| WireSock | Instala sozinho | Você instala |
 | Escolha da rota | Ping e teste de velocidade | Ping e lotação |
 | Atualização automática | Sim | Não |
 | Relato de bug | Enviado ao projeto | Salvo no computador |
@@ -138,7 +148,8 @@ cargo build --release
 ```
 
 O resultado é `target\release\PhoenixLiveBypass.exe`. `ui/dist` já vem pronto; para refazê-lo, rode
-`npm install` e `npm run build` dentro de `ui`.
+`npm install` e `npm run build` dentro de `ui`. Para gerar o instalador, rode `npm install` em `ui` e depois
+`ui\node_modules\.bin\tauri build` na raiz.
 
 ```powershell
 cargo test
@@ -152,6 +163,8 @@ cargo test
 | --- | --- |
 | `src/discord.rs` | Acha as instalações do Discord, fecha e reabre o cliente |
 | `src/wireguard.rs` | Valida o `.conf` e gera o perfil que só vale para o Discord |
+| `src/wiresock.rs` | Baixa, confere e instala o WireSock |
+| `installer/` | Imagens, ganchos e teste do instalador |
 | `src/tunnel.rs` | Processo elevado que mantém o WireSock, e a prova da rota |
 | `src/proton.rs` | Login, sessão, certificado e catálogo do Proton VPN |
 | `src/routes.rs` | Filtra, mede e ordena os servidores |
@@ -177,10 +190,10 @@ preservado neste repositório; em dezembro de 2026, os arquivos foram substituí
 Brazil. It sends only Discord through a WireGuard tunnel and leaves everything else on the normal network.
 
 It is a fork of [GoLiveBypass](https://github.com/bezumiya/GoLiveBypass): the Windows GUI rewritten in Rust
-(Tauri 2), with the same layout in orange. It needs
-[WireSock Secure Connect](https://www.wiresock.net/) 3.8.2.1 or newer and a Proton VPN account (free works) or your
-own WireGuard `.conf`. With the tunnel on, everything together used about 0.1% CPU on a 24-thread PC; the Rust app itself
-takes 7.5 MB of RAM, and the WebView2 window and WireSock add about 126 MB. Windows only; the interface is in Portuguese. The executable is unsigned.
+(Tauri 2), with the same layout in orange. [Download the installer](https://github.com/michaelrobertt/PhoenixLiveBypass/releases/latest/download/PhoenixLiveBypass-Instalador.exe): it also sets up
+[WireSock Secure Connect](https://www.wiresock.net/). You need a Proton VPN account (free works) or your own WireGuard
+`.conf`. With the tunnel on, everything together used about 0.1% CPU on a 24-thread PC; the Rust app itself
+takes 7.5 MB of RAM, and the WebView2 window and WireSock add about 126 MB. Windows only; the interface is in Portuguese. The installer is unsigned, so SmartScreen may warn you: More info → Run anyway.
 
 Bypassing the restriction may violate Discord's Terms of Service. Not affiliated with Discord, Proton or WireSock.
 Licensed under GPL-3.0-or-later.

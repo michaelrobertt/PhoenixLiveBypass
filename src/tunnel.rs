@@ -148,7 +148,7 @@ impl Event {
     }
 }
 
-fn wait(handle: HANDLE, ms: u32) -> bool {
+pub fn wait(handle: HANDLE, ms: u32) -> bool {
     unsafe { WaitForSingleObject(handle, ms) == WAIT_OBJECT_0 }
 }
 
@@ -293,7 +293,7 @@ fn relay_log(pipe: fs::File) {
 }
 
 /// `window`: sem uma janela dona, o pedido de permissão pode só piscar na barra de tarefas.
-fn run_elevated(exe: &Path, args: &str, window: Option<isize>) -> Result<OwnedHandle, String> {
+pub fn run_elevated(exe: &Path, args: &str, window: Option<isize>) -> Result<OwnedHandle, String> {
     let (verb, file, params) = (wide("runas"), wide(exe), wide(args));
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
@@ -355,6 +355,46 @@ fn system32(name: &str) -> PathBuf {
     PathBuf::from(String::from_utf16_lossy(&buf[..n])).join(name)
 }
 
+// ---------------------------------------------------- fechar o app
+
+/// Avisado pelo instalador para o app sair direito: desliga o túnel e reabre o Discord.
+fn quit_event() -> Result<Event, String> {
+    Event::named("app", "quit")
+}
+
+pub fn on_quit_request(quit: impl FnOnce() + Send + 'static) {
+    let Ok(event) = quit_event() else { return };
+    std::thread::spawn(move || {
+        if wait(event.raw(), u32::MAX) {
+            quit();
+        }
+    });
+}
+
+/// `--quit`: pede para o app aberto sair e espera. Devolve 1 se algum processo dele ficou.
+pub fn quit_main() -> u32 {
+    let name = format!("{}.exe", crate::util::APP_NAME);
+    let others = || {
+        discord::processes().iter().any(|(pid, n)| *pid != std::process::id() && n.eq_ignore_ascii_case(&name))
+    };
+    if !others() {
+        return 0;
+    }
+    let Ok(event) = quit_event() else { return 1 };
+    event.set();
+    // A versão 1.0.0 não escuta o aviso: ele continua sinalizado, e o instalador pede para a
+    // pessoa fechar o app pela bandeja.
+    let heard = !wait(event.raw(), 1500);
+    let deadline = Instant::now() + Duration::from_secs(if heard { 45 } else { 0 });
+    while Instant::now() < deadline {
+        if !others() {
+            return 0;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    1
+}
+
 // --------------------------------------------------------- lado worker
 
 /// Confere que o executável é mesmo o WireSock de Arquivos de Programas: só administradores
@@ -380,11 +420,16 @@ fn lock_profile(path: &Path) -> Option<(fs::File, PathBuf)> {
     let mut text = String::new();
     std::io::Read::read_to_string(&mut &file, &mut text).ok()?;
     wireguard::is_sanitized(&text).then(|| ())?;
-    // O caminho sai do arquivo já aberto e conferido, não do nome: não há como trocá-lo no meio.
+    let real = locked_path(&file)?;
+    Some((file, real))
+}
+
+/// O caminho sai do arquivo já aberto e conferido, não do nome: não há como trocá-lo no meio.
+pub fn locked_path(file: &fs::File) -> Option<PathBuf> {
     let mut buf = vec![0u16; 32768];
     let n = unsafe { GetFinalPathNameByHandleW(HANDLE(file.as_raw_handle()), &mut buf, FILE_NAME_NORMALIZED) };
     let real = String::from_utf16(buf.get(..n as usize).filter(|b| !b.is_empty())?).ok()?;
-    Some((file, plain_path(Path::new(&real))))
+    Some(plain_path(Path::new(&real)))
 }
 
 struct Job(OwnedHandle);
